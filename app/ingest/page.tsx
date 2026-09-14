@@ -16,6 +16,7 @@ type Extracted = {
   venues: any[];
   events: any[];
   labels: any[];
+  sample_links: any[];
   quiz_questions: any[];
   knowledge_summary: string;
 };
@@ -148,11 +149,12 @@ export default function IngestPage() {
           )}
 
           {/* Counts */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             {[
               { label: "Artists", count: e.artists?.length ?? 0, emoji: "🎧" },
               { label: "Venues", count: e.venues?.length ?? 0, emoji: "🏠" },
               { label: "Labels", count: e.labels?.length ?? 0, emoji: "💿" },
+              { label: "Samples", count: e.sample_links?.length ?? 0, emoji: "🎵" },
               { label: "Quiz Qs", count: e.quiz_questions?.length ?? 0, emoji: "❓" },
             ].map(({ label, count, emoji }) => (
               <div key={label} className="rounded-xl bg-zinc-900 border border-zinc-800 p-4 text-center">
@@ -192,6 +194,33 @@ export default function IngestPage() {
                   <div key={i} className="border-b border-zinc-800 pb-3 last:border-0 last:pb-0">
                     <p className="text-sm font-bold text-white">{v.name} <span className="text-zinc-600 font-normal text-xs">{v.city}</span></p>
                     {v.description && <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">{v.description}</p>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Sample links */}
+          {(e.sample_links?.length ?? 0) > 0 && (
+            <div className="rounded-xl bg-zinc-900 border border-zinc-800 p-5">
+              <p className="text-xs font-mono text-zinc-500 uppercase tracking-wider mb-3">Sample lineages</p>
+              <div className="space-y-4">
+                {e.sample_links.map((s: any, i: number) => (
+                  <div key={i} className="border-b border-zinc-800 pb-4 last:border-0 last:pb-0">
+                    <div className="flex items-start gap-3">
+                      <div className="flex-1">
+                        <p className="text-sm font-bold text-white">{s.sampling_track_title}</p>
+                        <p className="text-xs text-zinc-400">{s.sampling_artist_name}{s.sampling_year ? ` · ${s.sampling_year}` : ""}</p>
+                      </div>
+                      <div className="text-zinc-600 text-xs font-mono px-2 py-1 rounded bg-zinc-800">
+                        {s.sample_type ?? "sample"}
+                      </div>
+                      <div className="flex-1 text-right">
+                        <p className="text-sm font-bold text-indigo-300">{s.source_track_title}</p>
+                        <p className="text-xs text-zinc-400">{s.source_artist_name}{s.source_year ? ` · ${s.source_year}` : ""}{s.source_label ? ` · ${s.source_label}` : ""}</p>
+                      </div>
+                    </div>
+                    {s.description && <p className="text-xs text-zinc-500 mt-2 leading-relaxed italic">{s.description}</p>}
                   </div>
                 ))}
               </div>

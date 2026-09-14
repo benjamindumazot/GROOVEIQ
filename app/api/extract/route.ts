@@ -60,6 +60,20 @@ Read the following source text and extract structured knowledge from it. Return 
       "scene_slug": "..."
     }
   ],
+  "sample_links": [
+    {
+      "sampling_track_title": "...",      // the record that contains the sample
+      "sampling_artist_name": "...",
+      "sampling_year": null or number,
+      "source_track_title": "...",        // the original record being sampled
+      "source_artist_name": "...",
+      "source_year": null or number,
+      "source_label": "...",             // label the original was on
+      "sample_type": "loop" | "break" | "interpolation" | "replay" | "chop" | "bassline" | "vocal" | "other",
+      "description": "...",              // the story — why this sample matters culturally
+      "scene_slug": "..."
+    }
+  ],
   "quiz_questions": [
     {
       "question": "...",
@@ -67,7 +81,8 @@ Read the following source text and extract structured knowledge from it. Return 
       "correct_index": 0,  // 0-3
       "explanation": "...",  // the story behind the answer, 2-3 sentences
       "difficulty": "easy" | "medium" | "hard",
-      "scene_slug": "..."
+      "scene_slug": "...",
+      "category": "history" | "sampling" | "gear" | "culture" | "labels"
     }
   ],
   "knowledge_summary": "..."  // 3-5 sentence summary of the key historical facts in this text
@@ -76,7 +91,8 @@ Read the following source text and extract structured knowledge from it. Return 
 Rules:
 - Only extract facts that are clearly stated in the text — do not invent or hallucinate
 - For quiz questions: write questions that teach something meaningful about history, culture, or music — not trivia for its own sake
-- Aim for 3-8 quiz questions per passage
+- For sampling questions use templates like: "Which record did X sample in Y?", "What drum break appears in Z?", "Who originally recorded the bassline used in X?"
+- Aim for 3-8 quiz questions per passage, including sampling questions where relevant
 - If a field is unknown, use null
 - scene_slug must be one of: disco-roots, ny-garage, chicago-house, detroit-techno, berlin-techno (or null if unclear)
 ${scene_slug ? `- The primary scene for this text is: ${scene_slug}` : ""}
@@ -169,14 +185,26 @@ function generateSQL(data: any, sourceTitle: string): string {
     }
   }
 
+  // Sample links
+  if (data.sample_links?.length) {
+    lines.push("-- SAMPLE LINKS");
+    for (const s of data.sample_links) {
+      lines.push(`INSERT INTO sample_links (sampling_track_title, sampling_artist_name, sampling_year, source_track_title, source_artist_name, source_year, source_label, sample_type, description, scene_id)`);
+      lines.push(`SELECT '${esc(s.sampling_track_title)}', '${esc(s.sampling_artist_name)}', ${s.sampling_year ?? "null"}, '${esc(s.source_track_title)}', '${esc(s.source_artist_name)}', ${s.source_year ?? "null"}, '${esc(s.source_label)}', '${s.sample_type ?? "other"}', '${esc(s.description)}',`);
+      lines.push(`  ${s.scene_slug ? `(SELECT id FROM scenes WHERE slug = '${s.scene_slug}')` : "null"}`);
+      lines.push(`;\n`);
+    }
+  }
+
   // Quiz questions
   if (data.quiz_questions?.length) {
     lines.push("-- QUIZ QUESTIONS");
     for (const q of data.quiz_questions) {
       const opts = JSON.stringify(q.options);
+      const category = q.category || "history";
       lines.push(`INSERT INTO quiz_questions (question, options, correct_index, explanation, difficulty, scene_id, category)`);
       lines.push(`SELECT '${esc(q.question)}', '${opts}'::jsonb, ${q.correct_index}, '${esc(q.explanation)}', '${q.difficulty}',`);
-      lines.push(`  ${q.scene_slug ? `(SELECT id FROM scenes WHERE slug = '${q.scene_slug}')` : "null"}, 'history'`);
+      lines.push(`  ${q.scene_slug ? `(SELECT id FROM scenes WHERE slug = '${q.scene_slug}')` : "null"}, '${category}'`);
       lines.push(`;\n`);
     }
   }
