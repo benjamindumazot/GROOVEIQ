@@ -10,6 +10,7 @@ const SCENES = [
   { slug: "detroit-techno", label: "Detroit Techno" },
   { slug: "berlin-techno", label: "Berlin Techno" },
   { slug: "electroclash", label: "Electroclash" },
+  { slug: "grime", label: "Grime" },
 ];
 
 type Extracted = {
