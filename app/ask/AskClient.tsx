@@ -1,16 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import type { WatchItem } from "@/lib/watch";
+import WatchCard from "../watch/WatchCard";
 
 export default function AskClient({ curatedQuestions }: { curatedQuestions: string[] }) {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [loading, setLoading] = useState(false);
   const [asked, setAsked] = useState("");
+  const [watch, setWatch] = useState<WatchItem[]>([]);
 
   async function ask(q: string) {
     setLoading(true);
     setAnswer("");
+    setWatch([]);
     setAsked(q);
     try {
       const res = await fetch("/api/ask", {
@@ -20,6 +24,7 @@ export default function AskClient({ curatedQuestions }: { curatedQuestions: stri
       });
       const data = await res.json();
       setAnswer(data.answer ?? data.error ?? "No answer returned.");
+      setWatch(data.watch ?? []);
     } catch {
       setAnswer("Something went wrong. Try again.");
     } finally {
@@ -85,6 +90,18 @@ export default function AskClient({ curatedQuestions }: { curatedQuestions: stri
           ) : (
             <p className="text-zinc-200 leading-relaxed whitespace-pre-wrap text-sm">{answer}</p>
           )}
+        </div>
+      )}
+
+      {/* Watch suggestions */}
+      {!loading && watch.length > 0 && (
+        <div>
+          <p className="text-[11px] font-mono tracking-[0.2em] text-zinc-600 uppercase mb-3">Watch next</p>
+          <div className="grid gap-3">
+            {watch.map((item) => (
+              <WatchCard key={item.slug} item={item} compact />
+            ))}
+          </div>
         </div>
       )}
     </div>

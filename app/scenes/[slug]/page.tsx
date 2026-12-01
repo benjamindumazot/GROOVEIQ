@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { getServiceClient } from "@/lib/supabase";
+import { WATCH_FIELDS, matchWatchItems, type WatchItem } from "@/lib/watch";
+import WatchCard from "@/app/watch/WatchCard";
 
 export const revalidate = 0;
 
@@ -8,6 +10,7 @@ const TABS = [
   { key: "artists", label: "Artists" },
   { key: "labels", label: "Labels + Gear" },
   { key: "culture", label: "DJ Culture" },
+  { key: "watch", label: "Watch" },
 ] as const;
 
 export default async function ScenePage({
@@ -29,7 +32,7 @@ export default async function ScenePage({
 
   if (!scene) notFound();
 
-  const [{ data: artistLinks }, { data: labelLinks }, { data: gearLinks }] =
+  const [{ data: artistLinks }, { data: labelLinks }, { data: gearLinks }, { data: watchRows }] =
     await Promise.all([
       supabase
         .from("artist_scenes")
@@ -43,7 +46,17 @@ export default async function ScenePage({
         .from("gear_scenes")
         .select("gear(slug, name, category, release_year)")
         .eq("scene_id", scene.id),
+      supabase
+        .from("watch_items")
+        .select(`${WATCH_FIELDS}, watch_item_scenes(scene_id)`),
     ]);
+
+  // Watch items linked to this scene, plus any whose topics match the scene's name or city
+  const allWatch = (watchRows as (WatchItem & { watch_item_scenes: { scene_id: string }[] })[]) ?? [];
+  const linkedWatch = allWatch.filter((w) => w.watch_item_scenes?.some((ws) => ws.scene_id === scene.id));
+  const topicWatch = matchWatchItems(`${scene.name} ${scene.city ?? ""}`, allWatch, 6)
+    .filter((w) => !linkedWatch.some((l) => l.slug === w.slug));
+  const sceneWatch = [...linkedWatch, ...topicWatch];
 
   return (
     <div className="px-6 py-10 max-w-4xl mx-auto">
@@ -142,6 +155,19 @@ export default async function ScenePage({
                 )}
               </ul>
             </div>
+          </div>
+        )}
+
+        {tab === "watch" && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {sceneWatch.map((item) => (
+              <WatchCard key={item.slug} item={item} />
+            ))}
+            {!sceneWatch.length && (
+              <p className="text-zinc-500 text-sm">
+                Nothing to watch for this scene yet. <a href="/watch" className="text-indigo-400">Browse the full list</a>.
+              </p>
+            )}
           </div>
         )}
 

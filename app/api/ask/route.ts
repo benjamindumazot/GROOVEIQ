@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import { getServiceClient } from "@/lib/supabase";
+import { recommendWatch } from "@/lib/watch";
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
@@ -80,5 +81,13 @@ export async function POST(req: NextRequest) {
   const data = await res.json();
   const answer = data.content?.[0]?.text ?? "No answer returned.";
 
-  return NextResponse.json({ answer });
+  // Suggest documentaries whose topics match the question
+  let watch: Awaited<ReturnType<typeof recommendWatch>> = [];
+  try {
+    watch = await recommendWatch(getServiceClient(), question);
+  } catch {
+    // Watch list unavailable — answer without suggestions
+  }
+
+  return NextResponse.json({ answer, watch });
 }

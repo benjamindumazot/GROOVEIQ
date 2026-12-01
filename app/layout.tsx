@@ -45,6 +45,7 @@ export default async function RootLayout({
               { href: "/quests", label: "Quests" },
               { href: "/timeline", label: "Timeline" },
               { href: "/labels", label: "Labels" },
+              { href: "/watch", label: "Watch" },
               { href: "/leaderboard", label: "Rankings" },
               { href: "/ask", label: "Ask" },
             ].map(({ href, label }) => (
