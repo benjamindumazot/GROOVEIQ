@@ -29,7 +29,7 @@ Read the following source text and extract structured knowledge from it. Return 
       "bio": "...",   // 2-3 sentence biography from the text
       "birth_year": null or number,
       "active_years": "...",  // e.g. "1970s–1990s"
-      "scene_slug": "..."  // which scene they belong to (e.g. "chicago-house", "ny-garage", "detroit-techno", "berlin-techno", "disco-roots")
+      "scene_slug": "..."  // which scene they belong to (e.g. "chicago-house", "ny-garage", "detroit-techno", "berlin-techno", "disco-roots", "electroclash")
     }
   ],
   "venues": [
@@ -94,7 +94,7 @@ Rules:
 - For sampling questions use templates like: "Which record did X sample in Y?", "What drum break appears in Z?", "Who originally recorded the bassline used in X?"
 - Aim for 3-8 quiz questions per passage, including sampling questions where relevant
 - If a field is unknown, use null
-- scene_slug must be one of: disco-roots, ny-garage, chicago-house, detroit-techno, berlin-techno (or null if unclear)
+- scene_slug must be one of: disco-roots, ny-garage, chicago-house, detroit-techno, berlin-techno, electroclash (or null if unclear)
 ${scene_slug ? `- The primary scene for this text is: ${scene_slug}` : ""}
 
 Source title: ${source_title || "Untitled"}

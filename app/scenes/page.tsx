@@ -9,6 +9,7 @@ const SCENE_STYLES: Record<string, { gradient: string; accent: string; dot: stri
   "chicago-house":  { gradient: "from-indigo-900/40 via-zinc-900 to-zinc-900", accent: "border-indigo-500/50 hover:border-indigo-400", dot: "bg-indigo-400" },
   "detroit-techno": { gradient: "from-blue-900/40 via-zinc-900 to-zinc-900",   accent: "border-blue-500/50 hover:border-blue-400",   dot: "bg-blue-400" },
   "berlin-techno":  { gradient: "from-red-900/40 via-zinc-900 to-zinc-900",    accent: "border-red-500/50 hover:border-red-400",    dot: "bg-red-400" },
+  "electroclash":   { gradient: "from-fuchsia-900/40 via-zinc-900 to-zinc-900", accent: "border-fuchsia-500/50 hover:border-fuchsia-400", dot: "bg-fuchsia-400" },
 };
 const DEFAULT_STYLE = { gradient: "from-zinc-800/40 via-zinc-900 to-zinc-900", accent: "border-zinc-700 hover:border-zinc-500", dot: "bg-zinc-400" };
 
